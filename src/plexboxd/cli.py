@@ -43,6 +43,7 @@ def setup_logging(settings: Settings, verbose: bool) -> None:
     # httpx logs full request URLs at INFO; keep them out of the container log.
     logging.getLogger("httpx").setLevel(logging.WARNING)
     logging.getLogger("httpcore").setLevel(logging.WARNING)
+    logging.getLogger("PIL").setLevel(logging.WARNING)
 
 
 def _source(settings: Settings, demo: bool):

@@ -126,3 +126,24 @@ def test_errors_do_not_include_token_or_host():
     with pytest.raises(PlexError) as err:
         client.sections()
     assert TOKEN not in str(err.value) and "plex.test" not in str(err.value)
+
+
+def test_poster_redirect_is_followed_without_the_token():
+    seen = []
+
+    def handler(request):
+        seen.append(request)
+        if request.url.host == "plex.test":
+            return httpx.Response(302, headers={"location": "https://images.example/photo/abc"})
+        return httpx.Response(200, content=b"IMG")
+
+    assert make_client(handler).image("/library/metadata/1/thumb/2") == b"IMG"
+    assert seen[0].headers.get("X-Plex-Token") == TOKEN
+    assert "X-Plex-Token" not in seen[1].headers and TOKEN not in str(seen[1].url)
+
+
+def test_poster_redirect_to_plain_http_is_refused():
+    def handler(request):
+        return httpx.Response(302, headers={"location": "http://images.example/x"})
+
+    assert make_client(handler).image("/library/metadata/1/thumb/2") is None

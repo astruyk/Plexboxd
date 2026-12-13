@@ -13,7 +13,7 @@ import shutil
 from pathlib import Path
 from typing import Callable
 
-from PIL import Image
+from PIL import Image, ImageOps
 
 log = logging.getLogger(__name__)
 
@@ -27,7 +27,7 @@ def poster_name(thumb: str) -> str:
 
 def to_webp(data: bytes, size: tuple[int, int], *, crop_square: bool = False) -> bytes:
     img = Image.open(io.BytesIO(data))
-    img = img.convert("RGB")
+    img = ImageOps.exif_transpose(img).convert("RGB")
     if crop_square:
         side = min(img.size)
         left, top = (img.width - side) // 2, (img.height - side) // 2

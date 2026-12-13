@@ -43,9 +43,12 @@ class PlexClient:
             timeout=timeout,
             transport=transport,
         )
+        # Token-free client for off-server redirects (poster CDN).
+        self._plain = httpx.Client(timeout=timeout, follow_redirects=True, transport=transport)
 
     def close(self) -> None:
         self._http.close()
+        self._plain.close()
 
     # --- low level ----------------------------------------------------------
     def _get(
@@ -172,6 +175,14 @@ class PlexClient:
             return None
         try:
             r = self._http.get(thumb_path, headers={"Accept": "image/*"})
+            if r.is_redirect:
+                # Plex sometimes redirects posters to its image CDN. Follow
+                # with a separate client so the token header never leaves
+                # the Plex server itself.
+                target = r.headers.get("location", "")
+                if not target.startswith("https://"):
+                    return None
+                r = self._plain.get(target, headers={"Accept": "image/*"})
             r.raise_for_status()
             return r.content
         except httpx.HTTPError as exc:
