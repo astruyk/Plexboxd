@@ -1,0 +1,10 @@
+.git
+.env
+.env.*
+.venv
+data
+tests
+__pycache__
+*.pyc
+.pytest_cache
+.claude
