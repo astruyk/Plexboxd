@@ -363,8 +363,9 @@ def build_site_data(
     ratings = shape_ratings(raw, tz)
     return SiteData(
         stats=compute_stats(raw, ratings, tz, now),
-        # Extra cards so the page's Movies / TV filter still has a full list.
-        recent=group_history(raw.history, raw.meta, tz, recent_limit * 3),
+        # recent_limit is the page size; extra cards feed the Movies / TV
+        # filter and the Load more button.
+        recent=group_history(raw.history, raw.meta, tz, recent_limit * 10),
         top_movies=top_rated(ratings, "movie", top_limit),
         top_shows=top_rated(ratings, "show", top_limit),
         ratings=ratings,

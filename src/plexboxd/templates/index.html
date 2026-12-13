@@ -92,6 +92,7 @@
       {{ card(g.title, g.sub, g.poster, g.url, g.stars, g.date, (g.count ~ ' eps') if g.count > 1 else None, g.kind, loop.index > recent_limit) }}
       {% endfor %}
     </div>
+    <button type="button" class="more" id="recent-more" hidden>Load more</button>
     <p class="empty" id="recent-empty" hidden>Nothing here yet.</p>
     {% else %}
     <p class="empty">Nothing watched yet.</p>

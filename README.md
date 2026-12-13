@@ -17,7 +17,7 @@ Plex (LAN) ──read──> plexboxd container ──git push──> GitHub Pag
 - Header with your display name and avatar
 - Stats: movies, shows and episodes watched, ratings count, hours watched this year, rating histogram
 - Four tabs (Recent, Top movies, Top TV, All ratings), each linkable by URL; the top tabs have Load more
-- Recently watched (latest 50, consecutive episodes of a show merged into one card, with an All / Movies / TV filter)
+- Recently watched (latest 50, consecutive episodes of a show merged into one card, with an All / Movies / TV filter and Load more)
 - Top rated movies and shows
 - All ratings: poster grid with half-star ratings, with search, type and rating filters, and sorting by date rated, date last watched, rating, release year or title
 - Every item links to its TMDB (or IMDb / TVDB) page
@@ -144,7 +144,7 @@ curl -X POST "http://127.0.0.1:8765/rebuild?secret=<WEBHOOK_SECRET>"
 | `AVATAR_URL` | | Use this image instead of the Plex avatar |
 | `ALLOW_INDEXING` | `false` | Let search engines index the page |
 | `TZ` | `America/Toronto` | Timezone for dates and "this year" |
-| `RECENT_LIMIT` | `50` | Cards in Recently watched |
+| `RECENT_LIMIT` | `50` | Recently watched cards per page (Load more shows the next page) |
 | `TOP_LIMIT` | `24` | Most cards per Top rated shelf (trimmed to whole rows) |
 | `REBUILD_INTERVAL_MINUTES` | `60` | Scheduled rebuild interval |
 | `DEBOUNCE_SECONDS` | `60` | Quiet time after a webhook before rebuilding |

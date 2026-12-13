@@ -129,7 +129,7 @@
     apply();
   }
 
-  // Recently watched: All / Movies / TV, showing the newest `limit` matches.
+  // Recently watched: All / Movies / TV, a page of `limit` at a time.
   (function () {
     var grid = document.getElementById("recent-grid");
     var filter = document.getElementById("recent-filter");
@@ -138,13 +138,22 @@
     var cards = Array.prototype.slice.call(grid.children);
     var buttons = Array.prototype.slice.call(filter.querySelectorAll("button"));
     var empty = document.getElementById("recent-empty");
+    var more = document.getElementById("recent-more");
+    var current = "all";
+    var want = limit;
     function apply(kind) {
+      if (kind !== current) want = limit;
+      current = kind;
       var shown = 0;
+      var matching = 0;
       cards.forEach(function (c) {
-        var ok = (kind === "all" || c.getAttribute("data-kind") === kind) && shown < limit;
+        var match = kind === "all" || c.getAttribute("data-kind") === kind;
+        if (match) matching++;
+        var ok = match && shown < want;
         c.hidden = !ok;
         if (ok) shown++;
       });
+      if (more) more.hidden = shown >= matching;
       buttons.forEach(function (b) {
         b.setAttribute("aria-pressed", b.getAttribute("data-kind") === kind ? "true" : "false");
       });
@@ -153,6 +162,13 @@
     buttons.forEach(function (b) {
       b.addEventListener("click", function () { apply(b.getAttribute("data-kind")); });
     });
+    if (more) {
+      more.addEventListener("click", function () {
+        want += limit;
+        apply(current);
+      });
+    }
+    apply(current);
   })();
 
   // Top rated tabs: server-rendered first, then taken over once ratings.json
