@@ -98,6 +98,31 @@ h2 {
   border-bottom: 1px solid var(--line);
 }
 section { scroll-margin-top: 12px; }
+.section-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 36px 0 14px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--line);
+}
+.section-head h2 { margin: 0; padding: 0; border: 0; }
+.seg { display: inline-flex; background: var(--panel); border: 1px solid var(--line); border-radius: 999px; padding: 2px; }
+.seg button {
+  background: none;
+  border: 0;
+  color: var(--muted);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  padding: 5px 14px;
+  border-radius: 999px;
+  cursor: pointer;
+}
+.seg button:hover { color: var(--text); }
+.seg button[aria-pressed="true"] { background: var(--accent); color: #17130a; font-weight: 600; }
+.seg button:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
 .empty { color: var(--muted); }
 
 .grid {
@@ -107,6 +132,7 @@ section { scroll-margin-top: 12px; }
 }
 
 .card { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.card[hidden] { display: none; }
 .poster {
   position: relative;
   aspect-ratio: 2 / 3;

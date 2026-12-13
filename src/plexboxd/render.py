@@ -89,6 +89,7 @@ def render_site(
         allow_indexing=settings.allow_indexing,
         stats=data.stats,
         recent=data.recent,
+        recent_limit=settings.recent_limit,
         top_movies=data.top_movies,
         top_shows=data.top_shows,
         has_ratings=bool(data.ratings),

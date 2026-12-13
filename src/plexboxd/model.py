@@ -360,7 +360,8 @@ def build_site_data(
     ratings = shape_ratings(raw, tz)
     return SiteData(
         stats=compute_stats(raw, ratings, tz, now),
-        recent=group_history(raw.history, raw.meta, tz, recent_limit),
+        # Extra cards so the page's Movies / TV filter still has a full list.
+        recent=group_history(raw.history, raw.meta, tz, recent_limit * 3),
         top_movies=top_rated(ratings, "movie", top_limit),
         top_shows=top_rated(ratings, "show", top_limit),
         ratings=ratings,

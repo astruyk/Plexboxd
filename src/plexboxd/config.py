@@ -59,7 +59,7 @@ class Settings:
     allow_indexing: bool = False
     timezone: str = "America/Toronto"
     recent_limit: int = 50
-    top_limit: int = 12
+    top_limit: int = 24
 
     data_dir: Path = Path("data")
 
@@ -97,7 +97,7 @@ class Settings:
             allow_indexing=_bool(e.get("ALLOW_INDEXING"), False),
             timezone=e.get("TZ", "").strip() or "America/Toronto",
             recent_limit=_int(e.get("RECENT_LIMIT"), 50),
-            top_limit=_int(e.get("TOP_LIMIT"), 12),
+            top_limit=_int(e.get("TOP_LIMIT"), 24),
             data_dir=Path(e.get("DATA_DIR", "").strip() or "data"),
             rebuild_interval_minutes=max(1, _int(e.get("REBUILD_INTERVAL_MINUTES"), 60)),
             debounce_seconds=max(0, _int(e.get("DEBOUNCE_SECONDS"), 60)),

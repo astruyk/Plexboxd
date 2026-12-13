@@ -122,6 +122,58 @@
     apply();
   }
 
+  // Recently watched: All / Movies / TV, showing the newest `limit` matches.
+  (function () {
+    var grid = document.getElementById("recent-grid");
+    var filter = document.getElementById("recent-filter");
+    if (!grid || !filter) return;
+    var limit = parseInt(grid.getAttribute("data-limit"), 10) || 50;
+    var cards = Array.prototype.slice.call(grid.children);
+    var buttons = Array.prototype.slice.call(filter.querySelectorAll("button"));
+    var empty = document.getElementById("recent-empty");
+    function apply(kind) {
+      var shown = 0;
+      cards.forEach(function (c) {
+        var ok = (kind === "all" || c.getAttribute("data-kind") === kind) && shown < limit;
+        c.hidden = !ok;
+        if (ok) shown++;
+      });
+      buttons.forEach(function (b) {
+        b.setAttribute("aria-pressed", b.getAttribute("data-kind") === kind ? "true" : "false");
+      });
+      if (empty) empty.hidden = shown > 0;
+    }
+    buttons.forEach(function (b) {
+      b.addEventListener("click", function () { apply(b.getAttribute("data-kind")); });
+    });
+  })();
+
+  // Top rated shelves: show only whole rows (at most two) so the grid is never ragged.
+  (function () {
+    var shelves = Array.prototype.slice.call(document.querySelectorAll(".shelf"));
+    if (!shelves.length) return;
+    var MAX_ROWS = 2;
+    function fit() {
+      shelves.forEach(function (shelf) {
+        var cards = Array.prototype.slice.call(shelf.children);
+        var style = getComputedStyle(shelf);
+        var show = cards.length; // phones: sideways scroll, show everything
+        if (style.display === "grid") {
+          var cols = style.gridTemplateColumns.split(" ").length;
+          show = Math.min(cards.length, cols * MAX_ROWS);
+          if (show > cols) show -= show % cols;
+        }
+        cards.forEach(function (c, i) { c.hidden = i >= show; });
+      });
+    }
+    var timer;
+    window.addEventListener("resize", function () {
+      clearTimeout(timer);
+      timer = setTimeout(fit, 100);
+    });
+    fit();
+  })();
+
   if (document.getElementById("grid")) {
     fetch("data/ratings.json")
       .then(function (r) { return r.json(); })

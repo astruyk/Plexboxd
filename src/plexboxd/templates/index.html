@@ -17,8 +17,8 @@
 {% if value %}<span class="stars" style="--pct: {{ value|star_pct }}" role="img" aria-label="{{ value|star_label }}"></span>{% endif %}
 {% endmacro %}
 
-{% macro card(title, sub, poster, url, rating, date_iso, badge=None) %}
-<{{ 'a' if url else 'div' }} class="card"{% if url %} href="{{ url }}" target="_blank" rel="noopener noreferrer"{% endif %}>
+{% macro card(title, sub, poster, url, rating, date_iso, badge=None, kind=None, hide=False) %}
+<{{ 'a' if url else 'div' }} class="card"{% if kind %} data-kind="{{ kind }}"{% endif %}{% if hide %} hidden{% endif %}{% if url %} href="{{ url }}" target="_blank" rel="noopener noreferrer"{% endif %}>
   <div class="poster">
     {% if poster %}
     <img src="{{ poster }}" alt="" loading="lazy" width="300" height="450">
@@ -72,13 +72,23 @@
   </section>
 
   <section id="recent">
-    <h2>Recently watched</h2>
+    <div class="section-head">
+      <h2>Recently watched</h2>
+      {% if recent %}
+      <div class="seg" id="recent-filter" role="group" aria-label="Filter recently watched">
+        <button type="button" data-kind="all" aria-pressed="true">All</button>
+        <button type="button" data-kind="movie" aria-pressed="false">Movies</button>
+        <button type="button" data-kind="show" aria-pressed="false">TV</button>
+      </div>
+      {% endif %}
+    </div>
     {% if recent %}
-    <div class="grid">
+    <div class="grid" id="recent-grid" data-limit="{{ recent_limit }}">
       {% for g in recent %}
-      {{ card(g.title, g.sub, g.poster, g.url, g.stars, g.date, (g.count ~ ' eps') if g.count > 1 else None) }}
+      {{ card(g.title, g.sub, g.poster, g.url, g.stars, g.date, (g.count ~ ' eps') if g.count > 1 else None, g.kind, loop.index > recent_limit) }}
       {% endfor %}
     </div>
+    <p class="empty" id="recent-empty" hidden>Nothing here yet.</p>
     {% else %}
     <p class="empty">Nothing watched yet.</p>
     {% endif %}
