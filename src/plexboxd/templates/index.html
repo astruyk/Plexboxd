@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <meta name="referrer" content="no-referrer">
+{% if not allow_indexing %}
+  <meta name="robots" content="noindex, nofollow">
+{% endif %}
+  <title>{{ display_name }} · {{ site_title }}</title>
+  <meta name="description" content="{{ display_name }}'s film and TV ratings.">
+  <link rel="stylesheet" href="static/style.css?v={{ v }}">
+</head>
+<body>
+{% macro stars(value) %}
+{% if value %}<span class="stars" style="--pct: {{ value|star_pct }}" role="img" aria-label="{{ value|star_label }}"></span>{% endif %}
+{% endmacro %}
+
+{% macro card(title, sub, poster, url, rating, date_iso, badge=None) %}
+<{{ 'a' if url else 'div' }} class="card"{% if url %} href="{{ url }}" target="_blank" rel="noopener noreferrer"{% endif %}>
+  <div class="poster">
+    {% if poster %}
+    <img src="{{ poster }}" alt="" loading="lazy" width="300" height="450">
+    {% else %}
+    <span class="noposter">{{ title }}</span>
+    {% endif %}
+    {% if badge %}<span class="badge">{{ badge }}</span>{% endif %}
+  </div>
+  <div class="meta">
+    <span class="title">{{ title }}</span>
+    {% if sub %}<span class="sub">{{ sub }}</span>{% endif %}
+    <span class="row">{{ stars(rating) }}{% if date_iso %}<time datetime="{{ date_iso }}">{{ date_iso|nice_date }}</time>{% endif %}</span>
+  </div>
+</{{ 'a' if url else 'div' }}>
+{% endmacro %}
+
+<header class="hero">
+  <div class="wrap hero-inner">
+    {% if has_avatar %}
+    <img class="avatar" src="avatar.webp" alt="" width="96" height="96">
+    {% endif %}
+    <div>
+      <p class="eyebrow">{{ site_title }}</p>
+      <h1>{{ display_name }}</h1>
+    </div>
+    <nav aria-label="Sections">
+      <a href="#recent">Recent</a>
+      <a href="#top">Top rated</a>
+      <a href="#ratings">All ratings</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="stats" aria-label="Stats">
+    <div class="stat"><b>{{ stats.movies|thousands }}</b><span>movies watched</span></div>
+    <div class="stat"><b>{{ stats.shows|thousands }}</b><span>shows</span></div>
+    <div class="stat"><b>{{ stats.episodes|thousands }}</b><span>episodes</span></div>
+    <div class="stat"><b>{{ stats.ratings|thousands }}</b><span>ratings</span></div>
+    <div class="stat"><b>{{ stats.hours_this_year|thousands }}<small>h</small></b><span>watched in {{ stats.year }}</span></div>
+    {% if stats.ratings %}
+    <div class="stat histo" role="img" aria-label="Rating distribution, average {{ stats.average }} out of 5">
+      <div class="bars">
+        {% for bar in stats.histogram %}
+        <i style="height: {{ [bar.pct, 3]|max }}%" title="{{ '%g'|format(bar.stars) }}★: {{ bar.count }}"></i>
+        {% endfor %}
+      </div>
+      <span>average {{ '%.1f'|format(stats.average) }}★</span>
+    </div>
+    {% endif %}
+  </section>
+
+  <section id="recent">
+    <h2>Recently watched</h2>
+    {% if recent %}
+    <div class="grid">
+      {% for g in recent %}
+      {{ card(g.title, g.sub, g.poster, g.url, g.stars, g.date, (g.count ~ ' eps') if g.count > 1 else None) }}
+      {% endfor %}
+    </div>
+    {% else %}
+    <p class="empty">Nothing watched yet.</p>
+    {% endif %}
+  </section>
+
+  <section id="top">
+    {% if top_movies %}
+    <h2>Top rated movies</h2>
+    <div class="grid shelf">
+      {% for i in top_movies %}
+      {{ card(i.title, i.year, i.poster, i.url, i.stars, None) }}
+      {% endfor %}
+    </div>
+    {% endif %}
+    {% if top_shows %}
+    <h2>Top rated shows</h2>
+    <div class="grid shelf">
+      {% for i in top_shows %}
+      {{ card(i.title, i.year, i.poster, i.url, i.stars, None) }}
+      {% endfor %}
+    </div>
+    {% endif %}
+  </section>
+
+  <section id="ratings">
+    <h2>All ratings</h2>
+    {% if has_ratings %}
+    <form class="controls" id="controls" onsubmit="return false">
+      <input type="search" id="q" placeholder="Search titles" aria-label="Search titles" autocomplete="off">
+      <select id="type" aria-label="Type">
+        <option value="main">Movies &amp; shows</option>
+        <option value="movie">Movies</option>
+        <option value="show">Shows</option>
+        {% if has_episode_ratings %}
+        <option value="episode">Episodes</option>
+        <option value="all">Everything</option>
+        {% endif %}
+      </select>
+      <select id="min" aria-label="Rating">
+        <option value="0">Any rating</option>
+        <option value="5">★★★★★ only</option>
+        <option value="4.5">4½ and up</option>
+        <option value="4">4 and up</option>
+        <option value="3.5">3½ and up</option>
+        <option value="3">3 and up</option>
+        <option value="2">2 and up</option>
+        <option value="-2.5">2½ and under</option>
+      </select>
+      <select id="sort" aria-label="Sort">
+        <option value="rated-desc">Recently rated</option>
+        <option value="rated-asc">First rated</option>
+        <option value="stars-desc">Highest rated</option>
+        <option value="stars-asc">Lowest rated</option>
+        <option value="year-desc">Newest release</option>
+        <option value="year-asc">Oldest release</option>
+        <option value="title-asc">Title A–Z</option>
+      </select>
+      <span class="count" id="count" aria-live="polite"></span>
+    </form>
+    <div class="grid" id="grid"></div>
+    <button type="button" class="more" id="more" hidden>Show more</button>
+    <noscript><p class="empty">Enable JavaScript to browse the full ratings list.</p></noscript>
+    {% else %}
+    <p class="empty">No ratings yet.</p>
+    {% endif %}
+  </section>
+</main>
+
+<footer class="wrap">
+  <span id="updated"></span>
+</footer>
+
+<script src="static/app.js?v={{ v }}" defer></script>
+</body>
+</html>
