@@ -11,6 +11,7 @@
   <title>{{ display_name }} · {{ site_title }}</title>
   <meta name="description" content="{{ display_name }}'s film and TV ratings.">
   <link rel="stylesheet" href="static/style.css?v={{ v }}">
+  <script>document.documentElement.className = "js";</script>
 </head>
 <body>
 {% macro stars(value) %}
@@ -45,9 +46,9 @@
       <h1>{{ display_name }}</h1>
     </div>
     <nav aria-label="Sections">
-      <a href="#recent">Recent</a>
-      <a href="#top">Top rated</a>
-      <a href="#ratings">All ratings</a>
+      <a href="#recent" data-tab="recent">Recent</a>
+      <a href="#top" data-tab="top">Top rated</a>
+      <a href="#ratings" data-tab="ratings">All ratings</a>
     </nav>
   </div>
 </header>
@@ -71,7 +72,7 @@
     {% endif %}
   </section>
 
-  <section id="recent">
+  <section id="recent" class="tab">
     <div class="section-head">
       <h2>Recently watched</h2>
       {% if recent %}
@@ -94,7 +95,7 @@
     {% endif %}
   </section>
 
-  <section id="top">
+  <section id="top" class="tab">
     {% if top_movies %}
     <h2>Top rated movies</h2>
     <div class="grid shelf">
@@ -113,7 +114,7 @@
     {% endif %}
   </section>
 
-  <section id="ratings">
+  <section id="ratings" class="tab">
     <h2>All ratings</h2>
     {% if has_ratings %}
     <form class="controls" id="controls" onsubmit="return false">

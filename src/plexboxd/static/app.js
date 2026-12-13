@@ -2,6 +2,7 @@
   "use strict";
 
   var PAGE = 120;
+  var fitShelves = function () {};
   var MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
   function niceDate(iso) {
@@ -148,11 +149,10 @@
     });
   })();
 
-  // Top rated shelves: show only whole rows (at most two) so the grid is never ragged.
+  // Top rated shelves: show only whole rows so the grid is never ragged.
   (function () {
     var shelves = Array.prototype.slice.call(document.querySelectorAll(".shelf"));
     if (!shelves.length) return;
-    var MAX_ROWS = 2;
     function fit() {
       shelves.forEach(function (shelf) {
         var cards = Array.prototype.slice.call(shelf.children);
@@ -160,7 +160,6 @@
         var show = cards.length; // phones: sideways scroll, show everything
         if (style.display === "grid") {
           var cols = style.gridTemplateColumns.split(" ").length;
-          show = Math.min(cards.length, cols * MAX_ROWS);
           if (show > cols) show -= show % cols;
         }
         cards.forEach(function (c, i) { c.hidden = i >= show; });
@@ -171,7 +170,37 @@
       clearTimeout(timer);
       timer = setTimeout(fit, 100);
     });
-    fit();
+    fitShelves = fit;
+  })();
+
+  // Tabs, driven by the URL hash so each tab can be linked to directly.
+  (function () {
+    var links = Array.prototype.slice.call(document.querySelectorAll("nav a[data-tab]"));
+    var ids = links.map(function (a) { return a.getAttribute("data-tab"); });
+    function show() {
+      var id = location.hash.slice(1);
+      if (ids.indexOf(id) === -1) id = ids[0];
+      ids.forEach(function (t) {
+        var section = document.getElementById(t);
+        if (section) section.classList.toggle("active", t === id);
+      });
+      links.forEach(function (a) {
+        if (a.getAttribute("data-tab") === id) a.setAttribute("aria-current", "page");
+        else a.removeAttribute("aria-current");
+      });
+      fitShelves(); // column count is only measurable once the tab is visible
+    }
+    links.forEach(function (a) {
+      a.addEventListener("click", function (e) {
+        e.preventDefault();
+        var hash = "#" + a.getAttribute("data-tab");
+        if (location.hash !== hash) history.pushState(null, "", hash);
+        show();
+      });
+    });
+    window.addEventListener("popstate", show);
+    window.addEventListener("hashchange", show);
+    show();
   })();
 
   if (document.getElementById("grid")) {

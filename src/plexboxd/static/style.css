@@ -11,7 +11,6 @@
 
 * { box-sizing: border-box; }
 
-html { scroll-behavior: smooth; }
 
 body {
   margin: 0;
@@ -62,6 +61,11 @@ nav a {
   font-weight: 500;
 }
 nav a:hover, nav a:focus-visible { color: var(--text); background: var(--panel-2); }
+nav a[aria-current="page"] { color: #17130a; background: var(--accent); font-weight: 600; }
+
+/* Tabs: with JS one section shows at a time; without JS they all stack. */
+.js .tab { display: none; }
+.js .tab.active { display: block; }
 
 /* --- stats -------------------------------------------------------------- */
 .stats {

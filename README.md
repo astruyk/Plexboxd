@@ -16,6 +16,7 @@ Plex (LAN) ──read──> plexboxd container ──git push──> GitHub Pag
 
 - Header with your display name and avatar
 - Stats: movies, shows and episodes watched, ratings count, hours watched this year, rating histogram
+- Three tabs (Recent, Top rated, All ratings), each linkable by URL
 - Recently watched (latest 50, consecutive episodes of a show merged into one card, with an All / Movies / TV filter)
 - Top rated movies and shows
 - All ratings: poster grid with half-star ratings and date rated, with search, type and rating filters, and sorting
