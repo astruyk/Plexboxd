@@ -34,6 +34,7 @@ class RatedItem:
     rated: str | None  # ISO date
     rated_ts: int
     url: str | None
+    watched: str | None = None  # ISO date last watched
     thumb: str | None = None  # private: Plex path, used only to fetch the poster
     poster: str | None = None  # public: relative path inside the site
 
@@ -45,6 +46,7 @@ class RatedItem:
             "year": self.year,
             "stars": self.stars,
             "rated": self.rated,
+            "watched": self.watched,
             "poster": self.poster,
             "url": self.url,
         }
@@ -203,6 +205,7 @@ def shape_rated(
         rated=to_date(rated_ts, tz),
         rated_ts=rated_ts,
         url=url,
+        watched=to_date(meta.get("lastViewedAt"), tz),
         thumb=thumb,
     )
 

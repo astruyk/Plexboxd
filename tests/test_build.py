@@ -42,7 +42,7 @@ def test_demo_build_end_to_end(tmp_path):
     items = json.loads((site / "data" / "ratings.json").read_text(encoding="utf-8"))["items"]
     assert {i["type"] for i in items} == {"movie", "show", "episode"}
     for item in items:
-        assert set(item) == {"type", "title", "sub", "year", "stars", "rated", "poster", "url"}
+        assert set(item) == {"type", "title", "sub", "year", "stars", "rated", "watched", "poster", "url"}
         assert item["poster"].startswith("posters/") and (site / item["poster"]).is_file()
         assert item["url"].startswith("https://www.themoviedb.org/")
         assert 0.5 <= item["stars"] <= 5

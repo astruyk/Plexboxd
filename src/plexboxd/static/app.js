@@ -22,7 +22,8 @@
     return typeof url === "string" && url.indexOf("https://") === 0 ? url : null;
   }
 
-  function card(item, noDate) {
+  // dateMode: "none" hides the date, "watched" shows when it was last watched.
+  function card(item, dateMode) {
     var url = safeUrl(item.url);
     var root = el(url ? "a" : "div", "card");
     if (url) {
@@ -54,9 +55,11 @@
     stars.setAttribute("role", "img");
     stars.setAttribute("aria-label", item.stars + " out of 5 stars");
     row.appendChild(stars);
-    if (item.rated && !noDate) {
-      var time = el("time", null, niceDate(item.rated));
-      time.dateTime = item.rated;
+    var date = dateMode === "watched" ? item.watched : item.rated;
+    if (date && dateMode !== "none") {
+      var time = el("time", null, niceDate(date));
+      time.dateTime = date;
+      time.title = dateMode === "watched" ? "Last watched" : "Rated";
       row.appendChild(time);
     }
     meta.appendChild(row);
@@ -67,6 +70,8 @@
   var sorters = {
     "rated-desc": function (a, b) { return (b.rated || "").localeCompare(a.rated || ""); },
     "rated-asc": function (a, b) { return (a.rated || "9").localeCompare(b.rated || "9"); },
+    "watched-desc": function (a, b) { return (b.watched || "").localeCompare(a.watched || ""); },
+    "watched-asc": function (a, b) { return (a.watched || "9").localeCompare(b.watched || "9"); },
     "stars-desc": function (a, b) { return b.stars - a.stars; },
     "stars-asc": function (a, b) { return a.stars - b.stars; },
     "year-desc": function (a, b) { return (b.year || 0) - (a.year || 0); },
@@ -88,7 +93,8 @@
     function showMore() {
       var frag = document.createDocumentFragment();
       var end = Math.min(shown + PAGE, current.length);
-      for (var i = shown; i < end; i++) frag.appendChild(card(current[i]));
+      var mode = sort.value.indexOf("watched") === 0 ? "watched" : "rated";
+      for (var i = shown; i < end; i++) frag.appendChild(card(current[i], mode));
       grid.appendChild(frag);
       shown = end;
       more.hidden = shown >= current.length;
@@ -178,7 +184,7 @@
       if (s.items) {
         while (s.grid.children.length > show) s.grid.removeChild(s.grid.lastChild);
         var frag = document.createDocumentFragment();
-        for (var i = s.grid.children.length; i < show; i++) frag.appendChild(card(s.items[i], true));
+        for (var i = s.grid.children.length; i < show; i++) frag.appendChild(card(s.items[i], "none"));
         s.grid.appendChild(frag);
         s.more.hidden = show >= total;
       } else {

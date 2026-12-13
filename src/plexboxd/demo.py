@@ -45,6 +45,7 @@ def _movie(i: int, row: tuple, now: datetime) -> dict:
         "lastRatedAt": int((now - timedelta(days=3 * i + 1, hours=i)).timestamp()),
         "thumb": f"/library/metadata/{100 + i}/thumb/1700000000",
         "Guid": [{"id": f"tmdb://{tmdb}"}], "viewCount": 1,
+        "lastViewedAt": int((now - timedelta(days=11 * ((i * 7) % 27) + 2)).timestamp()),
     }
 
 
@@ -56,6 +57,7 @@ def _show(i: int, row: tuple, now: datetime) -> dict:
         "lastRatedAt": int((now - timedelta(days=7 * i + 2)).timestamp()),
         "thumb": f"/library/metadata/{500 + i}/thumb/1700000000",
         "Guid": [{"id": f"tmdb://{tmdb}"}], "viewedLeafCount": 20,
+        "lastViewedAt": int((now - timedelta(days=13 * ((i * 3) % 8) + 1)).timestamp()),
     }
 
 

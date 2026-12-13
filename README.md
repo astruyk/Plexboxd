@@ -19,7 +19,7 @@ Plex (LAN) ──read──> plexboxd container ──git push──> GitHub Pag
 - Four tabs (Recent, Top movies, Top TV, All ratings), each linkable by URL; the top tabs have Load more
 - Recently watched (latest 50, consecutive episodes of a show merged into one card, with an All / Movies / TV filter)
 - Top rated movies and shows
-- All ratings: poster grid with half-star ratings and date rated, with search, type and rating filters, and sorting
+- All ratings: poster grid with half-star ratings, with search, type and rating filters, and sorting by date rated, date last watched, rating, release year or title
 - Every item links to its TMDB (or IMDb / TVDB) page
 
 ## Security model

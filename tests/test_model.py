@@ -57,15 +57,16 @@ def test_to_date_uses_configured_timezone():
 def test_shape_rated_movie_and_public_fields():
     meta = {
         "ratingKey": "42", "type": "movie", "title": "The Matrix", "year": 1999,
-        "userRating": 9.0, "lastRatedAt": 1760000000,
+        "userRating": 9.0, "lastRatedAt": 1760000000, "lastViewedAt": 1766681639,
         "thumb": "/library/metadata/42/thumb/1", "Guid": [{"id": "tmdb://603"}],
         "Media": [{"Part": [{"file": "/mnt/user/media/Movies/The Matrix.mkv"}]}],
         "librarySectionTitle": "Movies",
     }
     item = shape_rated(meta, {}, TZ)
     assert item.stars == 4.5 and item.kind == "movie"
+    assert item.watched == "2025-12-25"
     public = item.public()
-    assert set(public) == {"type", "title", "sub", "year", "stars", "rated", "poster", "url"}
+    assert set(public) == {"type", "title", "sub", "year", "stars", "rated", "watched", "poster", "url"}
     flat = repr(public)
     assert "/library/" not in flat and "/mnt/" not in flat and "42" not in flat
 
