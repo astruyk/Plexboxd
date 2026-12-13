@@ -1,0 +1,17 @@
+services:
+  plexboxd:
+    build: .
+    image: plexboxd:latest
+    container_name: plexboxd
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      DATA_DIR: /data
+    user: "99:100" # Unraid nobody:users
+    volumes:
+      - /mnt/user/appdata/plexboxd/data:/data
+    ports:
+      # Loopback only: Plex (host network) can call the webhook, the LAN cannot.
+      # Use "8765:8765" instead if you want to trigger rebuilds from other machines.
+      - "127.0.0.1:8765:8765"
+    # Bridge network: outbound access to Plex and GitHub is all it needs.
