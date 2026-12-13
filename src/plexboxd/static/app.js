@@ -22,7 +22,7 @@
     return typeof url === "string" && url.indexOf("https://") === 0 ? url : null;
   }
 
-  function card(item) {
+  function card(item, noDate) {
     var url = safeUrl(item.url);
     var root = el(url ? "a" : "div", "card");
     if (url) {
@@ -54,7 +54,7 @@
     stars.setAttribute("role", "img");
     stars.setAttribute("aria-label", item.stars + " out of 5 stars");
     row.appendChild(stars);
-    if (item.rated) {
+    if (item.rated && !noDate) {
       var time = el("time", null, niceDate(item.rated));
       time.dateTime = item.rated;
       row.appendChild(time);
@@ -149,28 +149,65 @@
     });
   })();
 
-  // Top rated shelves: show only whole rows so the grid is never ragged.
-  (function () {
-    var shelves = Array.prototype.slice.call(document.querySelectorAll(".shelf"));
-    if (!shelves.length) return;
-    function fit() {
-      shelves.forEach(function (shelf) {
-        var cards = Array.prototype.slice.call(shelf.children);
-        var style = getComputedStyle(shelf);
-        var show = cards.length; // phones: sideways scroll, show everything
-        if (style.display === "grid") {
-          var cols = style.gridTemplateColumns.split(" ").length;
-          if (show > cols) show -= show % cols;
-        }
-        cards.forEach(function (c, i) { c.hidden = i >= show; });
+  // Top rated tabs: server-rendered first, then taken over once ratings.json
+  // loads so "Load more" can reach every rated title. Only whole rows are
+  // shown while more remain, so the grid is never ragged.
+  var TOP_PAGE = 24;
+  var shelves = Array.prototype.slice.call(document.querySelectorAll(".shelf")).map(function (grid) {
+    return {
+      grid: grid,
+      kind: grid.getAttribute("data-kind"),
+      more: grid.parentNode.querySelector(".more"),
+      items: null,
+      want: TOP_PAGE
+    };
+  });
+
+  function columns(grid) {
+    var style = getComputedStyle(grid);
+    return style.display === "grid" ? style.gridTemplateColumns.split(" ").length : 0;
+  }
+
+  fitShelves = function () {
+    shelves.forEach(function (s) {
+      var cols = columns(s.grid);
+      if (!cols) return; // tab not visible yet
+      var total = s.items ? s.items.length : s.grid.children.length;
+      var show = Math.min(s.want, total);
+      if (show < total && show > cols) show -= show % cols;
+      if (s.items) {
+        while (s.grid.children.length > show) s.grid.removeChild(s.grid.lastChild);
+        var frag = document.createDocumentFragment();
+        for (var i = s.grid.children.length; i < show; i++) frag.appendChild(card(s.items[i], true));
+        s.grid.appendChild(frag);
+        s.more.hidden = show >= total;
+      } else {
+        Array.prototype.forEach.call(s.grid.children, function (c, i) { c.hidden = i >= show; });
+      }
+    });
+  };
+
+  function initShelves(items) {
+    shelves.forEach(function (s) {
+      // items arrive newest-rated first; a stable sort keeps that order within each rating.
+      s.items = items
+        .filter(function (it) { return it.type === s.kind; })
+        .sort(function (a, b) { return b.stars - a.stars; });
+      s.grid.textContent = "";
+      s.more.addEventListener("click", function () {
+        s.want = s.grid.children.length + TOP_PAGE;
+        fitShelves();
       });
-    }
+    });
+    fitShelves();
+  }
+
+  (function () {
     var timer;
     window.addEventListener("resize", function () {
       clearTimeout(timer);
-      timer = setTimeout(fit, 100);
+      timer = setTimeout(fitShelves, 100);
     });
-    fitShelves = fit;
   })();
 
   // Tabs, driven by the URL hash so each tab can be linked to directly.
@@ -203,12 +240,18 @@
     show();
   })();
 
-  if (document.getElementById("grid")) {
+  var ratingsGrid = document.getElementById("grid");
+  if (ratingsGrid || shelves.length) {
     fetch("data/ratings.json")
       .then(function (r) { return r.json(); })
-      .then(function (data) { initRatings(data.items || []); })
+      .then(function (data) {
+        var items = data.items || [];
+        initShelves(items);
+        if (ratingsGrid) initRatings(items);
+      })
       .catch(function () {
-        document.getElementById("count").textContent = "Could not load ratings.";
+        var count = document.getElementById("count");
+        if (count) count.textContent = "Could not load ratings.";
       });
   }
 

@@ -47,7 +47,10 @@
     </div>
     <nav aria-label="Sections">
       <a href="#recent" data-tab="recent">Recent</a>
-      <a href="#top" data-tab="top">Top rated</a>
+      {% if top_movies %}<a href="#top-movies" data-tab="top-movies">Top movies</a>{% endif %}
+
+      {% if top_shows %}<a href="#top-tv" data-tab="top-tv">Top TV</a>{% endif %}
+
       <a href="#ratings" data-tab="ratings">All ratings</a>
     </nav>
   </div>
@@ -95,24 +98,21 @@
     {% endif %}
   </section>
 
-  <section id="top" class="tab">
-    {% if top_movies %}
-    <h2>Top rated movies</h2>
-    <div class="grid shelf">
-      {% for i in top_movies %}
+{% macro top_tab(id, kind, heading, items) %}
+  {% if items %}
+  <section id="{{ id }}" class="tab">
+    <h2>{{ heading }}</h2>
+    <div class="grid shelf" data-kind="{{ kind }}">
+      {% for i in items %}
       {{ card(i.title, i.year, i.poster, i.url, i.stars, None) }}
       {% endfor %}
     </div>
-    {% endif %}
-    {% if top_shows %}
-    <h2>Top rated shows</h2>
-    <div class="grid shelf">
-      {% for i in top_shows %}
-      {{ card(i.title, i.year, i.poster, i.url, i.stars, None) }}
-      {% endfor %}
-    </div>
-    {% endif %}
+    <button type="button" class="more" hidden>Load more</button>
   </section>
+  {% endif %}
+{% endmacro %}
+  {{ top_tab("top-movies", "movie", "Top rated movies", top_movies) }}
+  {{ top_tab("top-tv", "show", "Top rated TV", top_shows) }}
 
   <section id="ratings" class="tab">
     <h2>All ratings</h2>
