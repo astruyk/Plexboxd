@@ -99,7 +99,13 @@ domain under Settings → Pages and enable **Enforce HTTPS**.
 3. Docker tab → **Compose → Add New Stack**, name it `plexboxd`, and under
    **Advanced** set the stack directory to `/mnt/user/appdata/plexboxd/repo`.
    Then **Compose Up**. From the terminal the equivalent is
-   `docker compose up -d --build`.
+   `docker compose up -d`.
+
+   The image `ghcr.io/astruyk/plexboxd:latest` is built and published by
+   GitHub Actions on every push to `main` (tests must pass first). To update,
+   use **Update Stack** in Compose Manager, or `docker compose pull && docker
+   compose up -d`. Pin a specific build with a `sha-xxxxxxx` tag (or a `vX.Y.Z`
+   tag once releases are tagged) if you'd rather not follow `latest`.
 4. Watch the log (`docker logs -f plexboxd`). A healthy first run ends with
    `Leak check passed` and `Published to github.com/...`.
 

@@ -1,7 +1,8 @@
 services:
   plexboxd:
-    build: .
-    image: plexboxd:latest
+    # Prebuilt by GitHub Actions on every push to main.
+    # To build locally instead: docker build -t ghcr.io/astruyk/plexboxd:latest .
+    image: ghcr.io/astruyk/plexboxd:latest
     container_name: plexboxd
     restart: unless-stopped
     env_file: .env
